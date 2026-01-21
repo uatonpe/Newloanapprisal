@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CA - कर्ज नोंदणी फॉर्म</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #0056b3; --success: #28a745; --bg: #f4f7f9; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 15px; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        h2 { color: var(--primary); text-align: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 25px; }
+        
+        .section { background: #fdfdfd; padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #eee; }
+        .section-title { font-weight: bold; color: #555; margin-bottom: 15px; display: block; border-left: 4px solid var(--primary); padding-left: 10px; }
+        
+        label { display: block; margin: 12px 0 5px; font-weight: 600; font-size: 14px; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 16px; margin-bottom: 10px; }
+        
+        /* Camera UI */
+        .cam-container { text-align: center; margin: 10px 0; }
+        video { width: 100%; height: auto; border-radius: 8px; background: #000; display: none; }
+        canvas { display: none; }
+        .preview-img { width: 100%; max-height: 200px; object-fit: contain; border-radius: 8px; display: none; border: 2px solid var(--success); margin-top: 10px; }
+        
+        .btn { padding: 12px; border: none; border-radius: 8px; cursor: pointer; width: 100%; font-size: 16px; font-weight: bold; transition: 0.3s; }
+        .btn-cam { background: #6c757d; color: white; margin-bottom: 10px; }
+        .btn-submit { background: var(--success); color: white; font-size: 18px; margin-top: 20px; }
+        .btn:disabled { background: #ccc; cursor: not-allowed; }
+        
+        .loading-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.8); z-index: 1000; text-align: center; padding-top: 200px; }
+    </style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loader">
+    <i class="fas fa-spinner fa-spin fa-3x" style="color:var(--primary)"></i>
+    <p>कृपया थांबा, डेटा प्रोसेस होत आहे...</p>
+</div>
+
+<div class="container">
+    <h2><i class="fas fa-file-invoice"></i> CA - नवीन नोंदणी</h2>
+    
+    <form id="caForm">
+        <!-- CA Details -->
+        <div class="section">
+            <span class="section-title">मूलभूत माहिती</span>
+            <label>CA चे नाव</label>
+            <select name="caName" id="caName" required>
+                <option value="">नाव लोड होत आहे...</option>
+            </select>
+
+            <label>गाव (Village)</label>
+            <input type="text" name="village" placeholder="गावाचे नाव टाका" required>
+
+            <label>ग्रुपचे नाव (Group Name)</label>
+            <input type="text" name="groupName" placeholder="ग्रुपचे नाव" required>
+        </div>
+
+        <!-- Member Details -->
+        <div class="section">
+            <span class="section-title">सभासदाची माहिती</span>
+            <label>सभासदाचे संपूर्ण नाव</label>
+            <input type="text" name="memberName" required>
+            
+            <div style="display: flex; gap: 10px;">
+                <div style="flex: 1;">
+                    <label>वय (Age)</label>
+                    <input type="number" name="age" required>
+                </div>
+                <div style="flex: 2;">
+                    <label>कर्जाची रक्कम (Amount)</label>
+                    <input type="number" name="loanAmount" required>
+                </div>
+            </div>
+
+            <label>कर्जाचा उद्देश (Purpose)</label>
+            <select name="loanPurpose" required>
+                <option value="">निवडा</option>
+                <option value="शेती">शेती</option>
+                <option value="पशुधन">पशुधन (गाय/मशी)</option>
+                <option value="व्यवसाय">छोटा व्यवसाय</option>
+                <option value="इतर">इतर</option>
+            </select>
+        </div>
+
+        <!-- Aadhaar Section -->
+        <div class="section">
+            <span class="section-title"><i class="fas fa-id-card"></i> आधार कार्ड (Aadhaar)</span>
+            <div class="cam-container">
+                <button type="button" class="btn btn-cam" onclick="startCamera('aadhaar')"><i class="fas fa-camera"></i> Live Photo घ्या</button>
+                <video id="vid_aadhaar" autoplay playsinline></video>
+                <img id="img_aadhaar" class="preview-img">
+                <input type="hidden" name="aadhaarLive" id="val_aadhaar_live" required>
+            </div>
+            
+            <label>Aadhaar PDF/Image अपलोड करा</label>
+            <input type="file" accept="image/*,application/pdf" onchange="encodeFile(this, 'aadhaarDoc')">
+            <input type="hidden" name="aadhaarDoc" id="val_aadhaar_doc">
+        </div>
+
+        <!-- PAN Section -->
+        <div class="section">
+            <span class="section-title"><i class="fas fa-id-card"></i> पॅन कार्ड (PAN)</span>
+            <div class="cam-container">
+                <button type="button" class="btn btn-cam" onclick="startCamera('pan')"><i class="fas fa-camera"></i> Live Photo घ्या</button>
+                <video id="vid_pan" autoplay playsinline></video>
+                <img id="img_pan" class="preview-img">
+                <input type="hidden" name="panLive" id="val_pan_live">
+            </div>
+
+            <label>PAN PDF/Image अपलोड करा</label>
+            <input type="file" accept="image/*,application/pdf" onchange="encodeFile(this, 'panDoc')">
+            <input type="hidden" name="panDoc" id="val_pan_doc">
+        </div>
+
+        <button type="submit" class="btn btn-submit" id="submitBtn">माहिती सबमिट करा (Step 1)</button>
+    </form>
+</div>
+
+<canvas id="tempCanvas"></canvas>
+
+<script>
+    // १. पेज लोड झाल्यावर स्टाफ लिस्ट मिळवणे
+    window.onload = function() {
+        google.script.run.withSuccessHandler(function(staffList) {
+            const select = document.getElementById('caName');
+            select.innerHTML = '<option value="">निवडा</option>';
+            staffList.forEach(name => {
+                select.innerHTML += `<option value="${name}">${name}</option>`;
+            });
+        }).getStaff();
+    };
+
+    let currentStream;
+
+    // २. कॅमेरा सुरू करणे
+    async function startCamera(type) {
+        const video = document.getElementById('vid_' + type);
+        video.style.display = 'block';
+        
+        if (currentStream) currentStream.getTracks().forEach(track => track.stop());
+
+        try {
+            currentStream = await navigator.mediaDevices.getUserMedia({ 
+                video: { facingMode: 'environment' } 
+            });
+            video.srcObject = currentStream;
+
+            video.onclick = function() {
+                const canvas = document.getElementById('tempCanvas');
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                canvas.getContext('2d').drawImage(video, 0, 0);
+                
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                document.getElementById('img_' + type).src = dataUrl;
+                document.getElementById('img_' + type).style.display = 'block';
+                document.getElementById('val_' + type + '_live').value = dataUrl;
+                
+                video.style.display = 'none';
+                currentStream.getTracks().forEach(track => track.stop());
+            };
+            alert("फोटो काढण्यासाठी कॅमेरा स्क्रीनवर क्लिक करा.");
+        } catch (e) {
+            alert("कॅमेरा सुरू होऊ शकला नाही. कृपया परवानगी द्या.");
+        }
+    }
+
+    // ३. फाईलला Base64 मध्ये रूपांतरित करणे
+    function encodeFile(input, targetId) {
+        const file = input.files[0];
+        if (file.size > 5000000) { alert("फाईल ५ MB पेक्षा मोठी नसावी."); input.value = ""; return; }
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('val_' + targetId).value = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // ४. फॉर्म सबमिशन
+    document.getElementById('caForm').onsubmit = function(e) {
+        e.preventDefault();
+        
+        if(!document.getElementById('val_aadhaar_live').value) {
+            alert("कृपया आधार कार्डचा लाईव्ह फोटो घ्या.");
+            return;
+        }
+
+        document.getElementById('loader').style.display = 'block';
+        document.getElementById('submitBtn').disabled = true;
+
+        const formData = {};
+        const inputs = this.querySelectorAll('input, select, textarea');
+        inputs.forEach(input => { formData[input.name] = input.value; });
+        formData.action = 'ca_submit';
+
+        google.script.run.withSuccessHandler(function(res) {
+            document.getElementById('loader').style.display = 'none';
+            if(res.status === 'success') {
+                alert('यशस्वी! आयडी: ' + res.id + '\nफाईल आता तांत्रिक विभागाकडे (TA) पाठवली आहे.');
+                location.reload();
+            } else {
+                alert('त्रुटी: ' + res.message);
+                document.getElementById('submitBtn').disabled = false;
+            }
+        }).doPost(JSON.stringify(formData));
+    };
+</script>
+
+</body>
+</html>
