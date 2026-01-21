@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinLoan Appraisal System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .loader { border-top-color: #6366f1; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- SIDEBAR -->
+        <aside class="w-64 bg-slate-900 text-white flex flex-col shadow-2xl">
+            <div class="p-6 text-2xl font-bold flex items-center border-b border-slate-800">
+                <i class="fas fa-university text-indigo-400 mr-3"></i> FinLoan
+            </div>
+            <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+                <button onclick="nav('dashboard')" class="w-full flex items-center p-3 rounded-lg hover:bg-slate-800 transition group">
+                    <i class="fas fa-home w-6 group-hover:text-indigo-400"></i> Dashboard
+                </button>
+                <div class="pt-4 pb-2 px-3 text-xs font-semibold text-slate-500 uppercase">Process Layers</div>
+                <button onclick="nav('ca-form')" class="w-full flex items-center p-3 rounded-lg hover:bg-slate-800 transition group">
+                    <i class="fas fa-user-edit w-6 group-hover:text-indigo-400"></i> CA: Data Entry
+                </button>
+                <button onclick="nav('ta-list')" class="w-full flex items-center p-3 rounded-lg hover:bg-slate-800 transition group">
+                    <i class="fas fa-file-medical w-6 group-hover:text-indigo-400"></i> TA: Verification
+                </button>
+                <button onclick="nav('bm-list')" class="w-full flex items-center p-3 rounded-lg hover:bg-slate-800 transition group">
+                    <i class="fas fa-user-check w-6 group-hover:text-indigo-400"></i> BM: Approval
+                </button>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 overflow-y-auto p-8">
+            
+            <!-- 1. DASHBOARD -->
+            <section id="dashboard" class="page">
+                <h1 class="text-3xl font-bold text-slate-800 mb-8">System Dashboard</h1>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8" id="stat-container">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border-b-4 border-indigo-500">
+                        <p class="text-slate-400 text-sm font-bold uppercase">At TA Level</p>
+                        <h2 class="text-4xl font-bold mt-2" id="stat-ta">0</h2>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border-b-4 border-amber-500">
+                        <p class="text-slate-400 text-sm font-bold uppercase">At BM Level</p>
+                        <h2 class="text-4xl font-bold mt-2" id="stat-bm">0</h2>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border-b-4 border-emerald-500">
+                        <p class="text-slate-400 text-sm font-bold uppercase">Approved for FX</p>
+                        <h2 class="text-4xl font-bold mt-2" id="stat-fx">0</h2>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. CA FORM -->
+            <section id="ca-form" class="page hidden">
+                <div class="max-w-4xl bg-white rounded-2xl shadow-xl overflow-hidden">
+                    <div class="bg-indigo-600 px-8 py-6 text-white">
+                        <h2 class="text-2xl font-bold text-center italic">Loan Appraisal - CA Entry</h2>
+                    </div>
+                    <form id="loanForm" class="p-8 space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-bold mb-1 text-slate-700">Select CA Name</label>
+                                <select id="ca_list" name="caName" class="w-full border-2 border-gray-100 p-3 rounded-xl focus:border-indigo-500 outline-none bg-gray-50" required></select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-1 text-slate-700">Village</label>
+                                <select name="village" class="w-full border-2 border-gray-100 p-3 rounded-xl focus:border-indigo-500 outline-none bg-gray-50">
+                                    <option>Select Village</option>
+                                    <option>Village 1</option><option>Village 2</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-1 text-slate-700">Group Name</label>
+                                <input type="text" name="groupName" class="w-full border-2 border-gray-100 p-3 rounded-xl focus:border-indigo-500 outline-none bg-gray-50">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-1 text-slate-700">Member Name</label>
+                                <input type="text" name="memberName" class="w-full border-2 border-gray-100 p-3 rounded-xl focus:border-indigo-500 outline-none bg-gray-50" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-1 text-slate-700">Age</label>
+                                <input type="number" name="age" class="w-full border-2 border-gray-100 p-3 rounded-xl focus:border-indigo-500 outline-none bg-gray-50">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-1 text-slate-700">Loan Amount</label>
+                                <input type="number" name="amount" class="w-full border-2 border-gray-100 p-3 rounded-xl focus:border-indigo-500 outline-none bg-gray-50">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+                            <div class="border-2 border-dashed border-indigo-100 p-4 rounded-2xl bg-indigo-50">
+                                <label class="block text-sm font-bold mb-2 text-indigo-700"><i class="fas fa-camera mr-2"></i>Aadhar Live Photo</label>
+                                <input type="file" id="aadharImg" accept="image/*" capture="camera" class="w-full text-sm text-gray-500">
+                            </div>
+                            <div class="border-2 border-dashed border-indigo-100 p-4 rounded-2xl bg-indigo-50">
+                                <label class="block text-sm font-bold mb-2 text-indigo-700"><i class="fas fa-camera mr-2"></i>PAN Live Photo</label>
+                                <input type="file" id="panImg" accept="image/*" capture="camera" class="w-full text-sm text-gray-500">
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="handleCASubmit()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl shadow-lg transition transform active:scale-95">SUBMIT DATA TO TA</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- 3. TA LIST/LAYER -->
+            <section id="ta-list" class="page hidden">
+                <h2 class="text-2xl font-bold mb-6 text-slate-800 italic">Technical Appraisal (TA) Worklist</h2>
+                <div class="bg-white rounded-2xl shadow overflow-hidden" id="ta-table-container">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-100">
+                            <tr>
+                                <th class="p-4">App ID</th><th class="p-4">Member Name</th><th class="p-4">CA Name</th><th class="p-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ta-data-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 4. BM LIST/LAYER -->
+            <section id="bm-list" class="page hidden">
+                <h2 class="text-2xl font-bold mb-6 text-slate-800 italic">Branch Manager Approval (BM)</h2>
+                <div id="bm-data-container" class="space-y-4"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- PROCESSING MODAL -->
+    <div id="loader" class="fixed inset-0 bg-slate-900/50 hidden flex items-center justify-center z-50">
+        <div class="bg-white p-8 rounded-2xl flex flex-col items-center">
+            <div class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-12 w-12 mb-4"></div>
+            <p class="font-bold text-slate-700">Processing... Please wait</p>
+        </div>
+    </div>
+
+    <script>
+        let allStaff = [];
+
+        // INITIAL LOAD
+        window.onload = function() {
+            nav('dashboard');
+            refreshData();
+        };
+
+        function nav(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            if(id === 'dashboard') refreshStats();
+            if(id === 'ta-list') loadTALayer();
+            if(id === 'bm-list') loadBMLayer();
+        }
+
+        function refreshData() {
+            google.script.run.withSuccessHandler(staff => {
+                allStaff = staff;
+                const caSelect = document.getElementById('ca_list');
+                caSelect.innerHTML = '<option value="">Select CA</option>';
+                staff.filter(s => s.role === 'CA').forEach(s => {
+                    caSelect.innerHTML += `<option value="${s.name}">${s.name}</option>`;
+                });
+            }).getStaffList();
+        }
+
+        function refreshStats() {
+            google.script.run.withSuccessHandler(s => {
+                document.getElementById('stat-ta').innerText = s.ta;
+                document.getElementById('stat-bm').innerText = s.bm;
+                document.getElementById('stat-fx').innerText = s.fx;
+            }).getStats();
+        }
+
+        // CA SUBMIT LOGIC
+        async function handleCASubmit() {
+            document.getElementById('loader').classList.remove('hidden');
+            const form = document.getElementById('loanForm');
+            const aadharFile = document.getElementById('aadharImg').files[0];
+            const panFile = document.getElementById('panImg').files[0];
+
+            const data = {
+                caName: form.caName.value,
+                village: form.village.value,
+                groupName: form.groupName.value,
+                memberName: form.memberName.value,
+                age: form.age.value,
+                amount: form.amount.value,
+                aadharFile: aadharFile ? await toBase64(aadharFile) : null,
+                panFile: panFile ? await toBase64(panFile) : null
+            };
+
+            google.script.run.withSuccessHandler(() => {
+                document.getElementById('loader').classList.add('hidden');
+                alert("Data Submitted Successfully!");
+                form.reset();
+                nav('dashboard');
+            }).submitCALayer(data);
+        }
+
+        // TA LAYER LOGIC
+        function loadTALayer() {
+            google.script.run.withSuccessHandler(apps => {
+                const body = document.getElementById('ta-data-body');
+                body.innerHTML = apps.map(app => `
+                    <tr class="border-b hover:bg-slate-50">
+                        <td class="p-4 font-bold text-indigo-600">${app.AppID}</td>
+                        <td class="p-4">${app.MemberName}</td>
+                        <td class="p-4">${app.CA_Name}</td>
+                        <td class="p-4">
+                            <button onclick="taAction('${app.AppID}')" class="bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm">Upload Equifax</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }).getApplicationsByStatus("PENDING_TA");
+        }
+
+        async function taAction(id) {
+            let fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.onchange = async e => {
+                document.getElementById('loader').classList.remove('hidden');
+                const base64 = await toBase64(e.target.files[0]);
+                google.script.run.withSuccessHandler(() => {
+                    document.getElementById('loader').classList.add('hidden');
+                    alert("Equifax Uploaded!");
+                    loadTALayer();
+                }).submitTALayer(id, base64, "Technical Team");
+            };
+            fileInput.click();
+        }
+
+        // BM LAYER LOGIC
+        function loadBMLayer() {
+            google.script.run.withSuccessHandler(apps => {
+                const container = document.getElementById('bm-data-container');
+                const fxOptions = allStaff.filter(s => s.role === 'FX').map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+                
+                container.innerHTML = apps.map(app => `
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xl font-bold">${app.MemberName} <span class="text-sm font-normal text-slate-400">(${app.AppID})</span></h3>
+                            <a href="${app.Equifax_URL}" target="_blank" class="text-indigo-600 underline font-bold">View Equifax</a>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 text-sm mb-4 bg-slate-50 p-4 rounded-xl">
+                            <p><b>Village:</b> ${app.Village}</p>
+                            <p><b>Amount:</b> ₹${app.LoanAmount}</p>
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-4">
+                            <select id="fx_select_${app.AppID}" class="border p-3 rounded-xl flex-1">${fxOptions}</select>
+                            <button onclick="bmAction('${app.AppID}', 'Approve')" class="bg-emerald-500 text-white px-6 py-3 rounded-xl font-bold">APPROVE & ALLOT FX</button>
+                            <button onclick="bmAction('${app.AppID}', 'Return')" class="bg-amber-500 text-white px-6 py-3 rounded-xl font-bold">RETURN TO TA</button>
+                        </div>
+                    </div>
+                `).join('');
+            }).getApplicationsByStatus("PENDING_BM");
+        }
+
+        function bmAction(id, status) {
+            const fx = document.getElementById(`fx_select_${id}`).value;
+            document.getElementById('loader').classList.remove('hidden');
+            google.script.run.withSuccessHandler(() => {
+                document.getElementById('loader').classList.add('hidden');
+                alert("BM Decision Recorded!");
+                loadBMLayer();
+            }).submitBMLayer(id, status, "Approved by BM", fx);
+        }
+
+        // HELPER: FILE TO BASE64
+        function toBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+    </script>
+</body>
+</html>
